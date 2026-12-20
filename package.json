@@ -4,7 +4,7 @@
   "description": "给公众号文章做会动的 SVG 配图，附 8 个场景模板、18 个夜空视觉场景、校验和抽帧工具",
   "type": "module",
   "private": true,
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "engines": { "node": ">=20" },
   "scripts": {
     "fonts": "node bin/fetch-fonts.mjs",

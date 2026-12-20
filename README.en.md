@@ -168,4 +168,4 @@ The animation techniques were studied from public articles by 赛博禅心. This
 
 Use your own content and assets. Illustrations should use verified data, and simulated product interfaces should be clearly presented as illustrations.
 
-Released under the [MIT license](LICENSE). Retain the copyright notices when using or distributing the code.
+HeiGeAi’s own work is covered by [MIT + NO CLAUDE (MITNC-1.0)](LICENSE). Section 2 excludes Anthropic and the other parties defined there. Earlier MIT versions and external contributions retain the [original MIT terms and copyright notices](NOTICE.md). This includes all work credited to ljhmdm-stack.

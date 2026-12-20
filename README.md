@@ -277,4 +277,4 @@ npm run showcase   # 重新生成 README 的演示图
 
 ## 许可
 
-代码以 [MIT](LICENSE) 协议开源。使用和分发时保留许可证中的版权声明。
+HeiGeAi 自有部分采用 [MIT + NO CLAUDE (MITNC-1.0)](LICENSE)。Anthropic 及第 2 条列明的其他主体不获授权。此前发布的 MIT 版本和外部贡献仍适用[原 MIT 许可与版权声明](NOTICE.md)。其中 ljhmdm-stack 享有版权的内容继续适用 MIT。
