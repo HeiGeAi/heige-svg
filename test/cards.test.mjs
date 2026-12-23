@@ -127,3 +127,32 @@ test('qa.mjs 和 xcard.mjs 支持含 # 的目录与空昵称卡片', (t) => {
   execFileSync(process.execPath, [path.join(root, 'bin/xcard.mjs'), cfg, xout], { stdio: 'pipe' });
   assert.ok(fs.existsSync(path.join(xout, 'xcard-01.jpg')));
 });
+
+test('Markdown 图片路径支持成对括号、转义和尖括号', () => {
+  for (const [source, filename] of [
+    ['![图](封面(1).png)', '封面(1).png'],
+    ['![图](素材/图(a(b)c).jpg)', '素材/图(a(b)c).jpg'],
+    ['![图](图\\(1\\).png)', '图(1).png'],
+    ['![图](<目录/不成对 ( 图.png>)', '目录/不成对 ( 图.png'],
+  ]) {
+    assert.deepEqual(fromMarkdown(source).blocks, [{ img: { alt: '图', src: filename } }]);
+  }
+  for (const line of ['![图](a(1.png)', '![图](bad).png)', '![图](a.png) 及 ![图](b.png)', '![图]()', '![图](a\\)']) {
+    assert.deepEqual(fromMarkdown(line).blocks, [{ p: line }]);
+  }
+});
+
+test('编译带括号的中文文件名时嵌入原图', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'heige-md-image-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, 'source.md');
+  const out = path.join(dir, 'out');
+  const image = fs.readFileSync(path.join(root, 'assets/paper.jpg'));
+  fs.writeFileSync(path.join(dir, '封面(1).jpg'), image);
+  fs.writeFileSync(file, '# 示例\n\n![实拍](封面(1).jpg)\n');
+  execFileSync(process.execPath, [path.join(root, 'bin/build.mjs'), file, out]);
+  const article = fs.readFileSync(path.join(out, 'article.html'), 'utf8');
+  assert.ok(article.includes(image.toString('base64')));
+  assert.ok(article.includes('alt="实拍"'));
+  assert.ok(!article.includes('![实拍]'));
+});

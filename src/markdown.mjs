@@ -35,8 +35,8 @@ export function fromMarkdown(md, { figs = {} } = {}) {
       blocks.push(f);
       continue;
     }
-    const im = l.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
-    if (im) { blocks.push({ img: { alt: im[1], src: im[2] } }); continue; }
+    const img = imageLine(l);
+    if (img) { blocks.push({ img }); continue; }
     if (l.startsWith('> ')) { blocks.push({ quote: l.slice(2).trim() }); continue; }
     if (/^[-*] /.test(l)) {
       const items = [l.slice(2).trim()];
@@ -47,4 +47,30 @@ export function fromMarkdown(md, { figs = {} } = {}) {
     blocks.push({ p: l });
   }
   return { title, blocks };
+}
+
+// A single image occupies a whole line. Nested parentheses belong to the
+// destination; an unmatched one must not consume prose or a second image.
+function imageLine(line) {
+  const match = /^!\[((?:\\.|[^\]\\])*)\]\((.*)\)$/u.exec(line);
+  if (!match) return null;
+  let src = match[2].trim();
+  if (src.startsWith('<')) {
+    if (!src.endsWith('>') || /[<>]/u.test(src.slice(1, -1))) return null;
+    src = src.slice(1, -1);
+  } else {
+    let depth = 0;
+    for (let i = 0; i < src.length; i++) {
+      if (src[i] === '\\') {
+        if (i + 1 === src.length) return null;
+        i++;
+        continue;
+      }
+      if (src[i] === '(') depth++;
+      if (src[i] === ')' && --depth < 0) return null;
+    }
+    if (depth !== 0) return null;
+  }
+  const unescape = value => value.replace(/\\([\\()\[\]<>])/gu, '$1');
+  return src ? { alt: unescape(match[1]), src: unescape(src) } : null;
 }
